@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Test suite",
+  "type": "object",
+  "required": ["suite", "testcases"],
+  "additionalProperties": false,
+  "properties": {
+    "suite": {"type": "string", "minLength": 1},
+    "testcases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "checklist_item", "type", "priority", "method", "endpoint", "preconditions", "steps", "test_data", "expected_result"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^TC-\\d{3}$"},
+          "title": {"type": "string", "minLength": 5},
+          "checklist_item": {"type": "integer", "minimum": 1},
+          "type": {"enum": ["positive", "negative"]},
+          "priority": {"enum": ["high", "medium", "low"]},
+          "method": {"enum": ["GET", "POST", "PUT", "PATCH", "DELETE"]},
+          "endpoint": {"type": "string", "pattern": "^/"},
+          "preconditions": {"type": "array", "items": {"type": "string"}},
+          "steps": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "test_data": {"type": "object"},
+          "expected_result": {
+            "type": "object",
+            "required": ["status_code", "description"],
+            "properties": {
+              "status_code": {"type": "integer", "minimum": 100, "maximum": 599},
+              "description": {"type": "string"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

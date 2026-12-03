@@ -1,0 +1,70 @@
+name: AI QA Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      intent:
+        description: "Маршрут пайплайна"
+        type: choice
+        options: [full, testcases, scenarios, pii, tests_only]
+        default: full
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit:
+    name: Unit tests + lint пайплайна
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: make lint
+      - run: make unit
+
+  pipeline:
+    name: AI QA pipeline
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      LLM_MODEL: ${{ vars.LLM_MODEL || 'deepseek/deepseek-chat' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Allure CLI
+        run: |
+          curl -sL https://github.com/allure-framework/allure2/releases/download/2.30.0/allure-2.30.0.tgz | tar -xz -C /opt
+          echo "/opt/allure-2.30.0/bin" >> "$GITHUB_PATH"
+
+      - name: Run pipeline
+        run: python run_pipeline.py --intent "${{ inputs.intent || 'full' }}"
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f artifacts/latest/10_qa_summary.md ]; then cat artifacts/latest/10_qa_summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-pipeline-artifacts-${{ github.run_number }}
+          path: |
+            artifacts/
+            tests/generated/
+          retention-days: 14

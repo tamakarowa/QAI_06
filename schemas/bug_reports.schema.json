@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bug reports",
+  "type": "object",
+  "required": ["status", "bugs"],
+  "additionalProperties": false,
+  "properties": {
+    "status": {"enum": ["BUGS_FOUND", "NO_BUGS_FOUND"]},
+    "bugs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "classification", "severity", "priority", "test_name", "testcase_id", "endpoint", "method", "preconditions", "steps_to_reproduce", "actual_result", "expected_result", "probable_root_cause", "evidence", "environment"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^BUG-\\d{3}$"},
+          "title": {"type": "string", "minLength": 5},
+          "classification": {"enum": ["product_bug", "test_bug", "environment_issue"]},
+          "severity": {"enum": ["blocker", "critical", "major", "minor", "trivial"]},
+          "priority": {"enum": ["high", "medium", "low"]},
+          "test_name": {"type": "string"},
+          "testcase_id": {"type": "string"},
+          "endpoint": {"type": "string"},
+          "method": {"type": "string"},
+          "preconditions": {"type": "string"},
+          "steps_to_reproduce": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "actual_result": {"type": "string"},
+          "expected_result": {"type": "string"},
+          "probable_root_cause": {"type": "string"},
+          "evidence": {"type": "string"},
+          "environment": {"type": "string"}
+        }
+      }
+    }
+  }
+}

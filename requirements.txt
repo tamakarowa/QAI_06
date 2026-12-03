@@ -1,0 +1,8 @@
+requests>=2.31
+pytest>=8.0
+allure-pytest>=2.13
+jsonschema>=4.21
+python-dotenv>=1.0
+ruff>=0.6
+mypy>=1.10
+types-requests
