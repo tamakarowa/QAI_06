@@ -10,4 +10,3 @@ __pycache__/
 .vscode/
 artifacts/*
 !artifacts/.gitkeep
-.idea/
